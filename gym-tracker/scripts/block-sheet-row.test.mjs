@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { lastSyncedReps } from "../supabase/functions/_shared/block-set-input.mjs";
 import {
     findDay,
     normalizeCell,
@@ -187,6 +188,28 @@ test("un fin anterior al inicio se puede corregir sin cambiar la fecha guardada"
     assert.throws(() => merge({ raw: cells }), /posterior al inicio/);
     cells[4] = "2026-11-18T09:00:00-03:00";
     assert.equal(merge({ raw: cells }).finishedAt, base.startedAt);
+});
+
+test("la serie sincronizada usa el último registro y descarta dirección y videos concatenados", () => {
+    const place = "Olascoaga y Manuel A. Sáez (Las Heras, Mendoza), M5539 Las Heras, Mendoza";
+    const link = "https://www.youtube.com/live/trWbWr42vy4?si=trWbWr42vy4abcd1";
+    const junk = place + link;
+    const exercise = { prescription: '3x30"' };
+    assert.equal(lastSyncedReps(["5", "6", "7"].map((n) => n + junk).join(""), exercise), "7");
+    assert.equal(lastSyncedReps("0:45" + junk + "30 s" + junk, exercise), "30 s");
+    assert.equal(lastSyncedReps("6 c/u" + junk, { prescription: "3x6 c/u" }), "6 c/u");
+    assert.equal(lastSyncedReps("al fallo" + junk, { prescription: "3xal fallo" }), "al fallo");
+    assert.equal(lastSyncedReps("-,,,,,7", exercise), "-,,,,,7");
+    assert.equal(lastSyncedReps("Las Heras, Mendoza", exercise), "Las Heras, Mendoza");
+    assert.equal(lastSyncedReps(junk + junk, exercise), "");
+    const cells = raw();
+    cells[6] = "Sentadilla: ○ 5 / ○ 6 / ○ " + ["7", "8"].map((n) => n + junk).join("");
+    const next = merge({ raw: cells });
+    assert.deepEqual(next.sets.s.map((set) => [set.reps, set.confirmed]), [["5", false], ["6", false], ["8", false]]);
+    assert.equal(JSON.stringify(next.sets).includes("Olascoaga"), false);
+    assert.equal(JSON.stringify(next.sets).includes("youtube"), false);
+    cells[6] = "Sentadilla: ✓ 8" + junk + " × 70 kg";
+    assert.equal(merge({ raw: cells }).sets.s[0].reps, "8");
 });
 
 test("la unidad pegada sin espacio y un nombre con dos puntos vuelven sin alterar el borrador", () => {

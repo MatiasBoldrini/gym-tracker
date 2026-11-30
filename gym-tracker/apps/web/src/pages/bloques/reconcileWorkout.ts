@@ -1,3 +1,4 @@
+import { lastSyncedReps } from "../../../../../supabase/functions/_shared/block-set-input.mjs";
 import { emptySet, exerciseProgress, formatLoad, isLoggedSet, withExerciseNotes, type Day, type SetEntry, type Workout } from "./routine.ts";
 
 export type Choices = Record<string, "local" | "remote">;
@@ -14,6 +15,30 @@ export function sameValue(a: unknown, b: unknown): boolean {
 }
 
 function generalNote(w?: Workout) { return (w?.exerciseNotes ? w.legacyNote : w?.note) || ""; }
+function cleanSyncedSet(row: SetEntry | undefined, exercise?: Day["exercises"][number]): SetEntry | undefined {
+    if (!row) return row;
+    const reps = lastSyncedReps(row.reps, exercise);
+    let next = reps === row.reps ? row : { ...row, reps };
+    if (next.beforePlan) {
+        const beforePlan = cleanSyncedSet(next.beforePlan, exercise);
+        if (beforePlan !== next.beforePlan) next = { ...next, beforePlan };
+    }
+    return next;
+}
+// The synced copy is what «Sincronizado» offers. Chips appended in Sheets are not part of that series.
+function syncedWorkout(workout: Workout, day: Day): Workout {
+    let changed = false;
+    const sets: Workout["sets"] = {};
+    for (const [id, rows] of Object.entries(workout.sets ?? {})) {
+        const exercise = day.exercises.find(item => item.id === id);
+        sets[id] = rows.map(row => {
+            const cleaned = cleanSyncedSet(row, exercise) ?? row;
+            if (cleaned !== row) changed = true;
+            return cleaned;
+        });
+    }
+    return changed ? { ...workout, sets } : workout;
+}
 function rowAt(rows: SetEntry[], index: number) {
     const row = rows[index];
     return row && !sameValue(row, emptySet()) ? row : undefined;
@@ -26,6 +51,7 @@ function describeSet(row?: SetEntry): string {
 }
 
 export function reconcileWorkout(base: Workout | undefined, local: Workout, remote: Workout, day: Day, choices: Choices = {}) {
+    remote = syncedWorkout(remote, day);
     const differences: Difference[] = [];
     let matchesLocal = true, matchesRemote = true;
     function choose<T>(path: string[], label: string, before: T, here: T, there: T, describe: (value: T) => string): T {
