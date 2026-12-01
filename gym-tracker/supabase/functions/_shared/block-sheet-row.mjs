@@ -1,6 +1,6 @@
 import { renderSet, seriesLabel, valuesFor } from "./block-workout-export.mjs";
 
-import { loadValue, validReps } from "./block-set-input.mjs";
+import { lastSyncedReps, loadValue, validReps } from "./block-set-input.mjs";
 
 export class SheetConflict extends Error {}
 const same = (a, b) => (a ?? "") === (b ?? "");
@@ -124,7 +124,7 @@ function parseSets(value, day, names, prior, priorRendered) {
                 throw new SheetConflict("Usá series como «Sentadilla: ✓ 5 × 80 kg / ○ 4 × 85 kg».");
             }
             const next = {
-                reps: m[2] === "—" ? "" : m[2],
+                reps: m[2] === "—" ? "" : lastSyncedReps(m[2], exercise),
                 kg: m[3] ?? "",
                 effort: m[4] ?? "",
                 confirmed: m[1] !== "○",

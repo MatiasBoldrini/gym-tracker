@@ -299,6 +299,30 @@ test("marcar en bloque frente a una edición concurrente mantiene las series con
     assert.equal(reconcileWorkout(base, local, remote, day, { [differences[0].id]: "local" }).workout, local);
 });
 
+test("Sincronizado muestra el último registro de la serie y no la dirección ni el video pegados", () => {
+    const junk = "Olascoaga y Manuel A. Sáez (Las Heras, Mendoza), M5539 Las Heras, Mendoza" +
+        "https://www.youtube.com/live/trWbWr42vy4?si=trWbWr42vy4abcd1";
+    const row = (reps) => ({ reps, kg: "", effort: "", confirmed: false });
+    const base = { ...newWorkout(null), sets: { [lift.id]: [row("5"), row("6")] } };
+    const local = { ...base, sets: { [lift.id]: [row("5"), row("6"), row("4")] } };
+    const remote = { ...base, sets: { [lift.id]: [row("5"), row("6"), row(["7", "8", "9"].map(n => n + junk).join(""))] } };
+    const { differences } = reconcileWorkout(base, local, remote, day);
+    assert.equal(differences.length, 1);
+    assert.equal(differences[0].label, "Squat · Serie 3");
+    assert.equal(differences[0].local, "Sin marcar · Reps/tiempo 4");
+    assert.equal(differences[0].remote, "Sin marcar · Reps/tiempo 9");
+    assert.equal(differences[0].remote.includes("Olascoaga"), false);
+    assert.equal(differences[0].remote.includes("youtube"), false);
+    const chosen = reconcileWorkout(base, local, remote, day, { [differences[0].id]: "remote" });
+    assert.equal(chosen.workout.sets[lift.id][2].reps, "9");
+    assert.equal(chosen.workout.sets[lift.id][0].reps, "5");
+    const agreed = { ...base, sets: { [lift.id]: [row("5"), row("6"), row("9")] } };
+    const repeated = { ...agreed, sets: { [lift.id]: [row("5"), row("6"), row("9" + junk)] } };
+    const merged = reconcileWorkout(agreed, agreed, repeated, day);
+    assert.deepEqual(merged.differences, []);
+    assert.equal(merged.workout.sets[lift.id][2].reps, "9");
+});
+
 test("dos marcas del último set con distinta hora automática representan la misma finalización", () => {
     const one = { ...day, exercises: [{ ...lift, prescription: "1x4" }] };
     const base = newWorkout(null);
