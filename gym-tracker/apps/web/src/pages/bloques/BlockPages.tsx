@@ -72,7 +72,7 @@ function RoutinePages({ data, cloud }: { data: Data; cloud?: Cloud }) {
     });
     const effortKey = cloud ? effortPreference + ":" + cloud.access.id : effortPreference;
     const [showEffort, setShowEffort] = useState(() => {
-        try { return localStorage.getItem(effortKey) === "true"; } catch { return false; }
+        try { return localStorage.getItem(effortKey) !== "false"; } catch { return true; }
     });
     const [preferenceError, setPreferenceError] = useState("");
     const [importResult, setImportResult] = useState("");
@@ -82,7 +82,7 @@ function RoutinePages({ data, cloud }: { data: Data; cloud?: Cloud }) {
     });
     useEffect(() => {
         function syncPreference(event: StorageEvent) {
-            if (event.key === effortKey || event.key === null) setShowEffort(event.newValue === "true");
+            if (event.key === effortKey || event.key === null) setShowEffort(event.newValue !== "false");
         }
         window.addEventListener("storage", syncPreference);
         return () => window.removeEventListener("storage", syncPreference);

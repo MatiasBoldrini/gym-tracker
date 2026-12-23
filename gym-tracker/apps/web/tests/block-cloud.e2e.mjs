@@ -301,6 +301,46 @@ test("la primera apertura y el guardado se recuperan de una respuesta que queda 
   assert.equal(db.get(athleteA).revision, 2);
 });
 
+test("las series numeradas muestran el RPE y se confirman a la derecha en el celular", async t => {
+  const db = new Map();
+  const s = await device(db);
+  t.after(() => s.context.close());
+  await s.page.setViewportSize({ width: 320, height: 660 });
+  await s.openLink("alicia");
+  const table = s.page.getByRole("table", { name: "Registro de series" });
+  await table.waitFor();
+  const headers = table.getByRole("columnheader");
+  assert.deepEqual(await headers.allTextContents(), ["Serie", "Kg", "Reps", "RPE", "Serie completada"]);
+  assert.deepEqual(await table.getByRole("rowheader").allTextContents(), ["1", "2"]);
+  const check = table.getByRole("checkbox", { name: "Serie 1 hecha" });
+  const effort = table.getByRole("textbox", { name: "Esfuerzo, serie 1" });
+  const box = await check.boundingBox();
+  const input = await effort.boundingBox();
+  assert.ok(box.x >= input.x + input.width && box.x + box.width <= 320 && box.width >= 44);
+  assert.equal(await s.note.getAttribute("placeholder"), "+ Agregar comentario");
+  await effort.fill("7,5");
+  await check.check();
+  await s.note.fill("Con pausa");
+  await waitFor(() => db.get(athleteA)?.workout.exerciseNotes?.lift === "Con pausa", "Falta el comentario");
+  assert.deepEqual(db.get(athleteA).workout.sets.lift[0], { kg: "75", reps: "5", effort: "7,5", confirmed: true });
+  await s.page.reload();
+  await s.edit();
+  assert.equal(await s.note.inputValue(), "Con pausa");
+  assert.equal(await effort.inputValue(), "7,5");
+  assert.equal(await check.isChecked(), true);
+});
+
+test("una preferencia guardada permite ocultar RPE sin mover la confirmación", async t => {
+  const s = await device(new Map());
+  t.after(() => s.context.close());
+  await s.context.addInitScript(id => localStorage.setItem("gym-bloques:show-effort:v1:" + id, "false"), athleteA);
+  await s.openLink("alicia");
+  const table = s.page.getByRole("table", { name: "Registro de series" });
+  await table.waitFor();
+  assert.deepEqual(await table.getByRole("columnheader").allTextContents(), ["Serie", "Kg", "Reps", "Serie completada"]);
+  await table.getByRole("checkbox", { name: "Serie 2 hecha" }).check();
+});
+
 test("la carga y las repeticiones inválidas no completan una serie y se pueden corregir", async t => {
   const db = new Map();
   const screen = await device(db);

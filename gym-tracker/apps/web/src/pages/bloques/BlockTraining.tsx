@@ -52,6 +52,7 @@ function WorkoutDay({ day, workout, update, onEdit, previous, showEffort }: DayP
         const progress = exerciseProgress(workout, exercise);
         return {
             id: exercise.id, name: exercise.name, prescription: exercise.prescription,
+            effort: showEffort && exercise.effort ? exercise.effort : undefined,
             completed: progress.checked,
             progress,
         };

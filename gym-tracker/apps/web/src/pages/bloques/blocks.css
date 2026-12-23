@@ -165,17 +165,19 @@
 .plan-editor h2 { font-size: .97rem; font-weight: 690; letter-spacing: -.01em; }
 .exercise-gallery small, .image-sheet small { display: block; margin-top: 2px; font-size: .83rem; color: #59616c; }
 .block-set-form { --editor-inset: clamp(10px, 2vw, 16px); }
-.block-set-form fieldset { min-width: 0; }
-.block-set-series { padding: 14px var(--editor-inset) 0; background: var(--color-inset); }
+.block-set-form fieldset { min-width: 0; padding: 14px var(--editor-inset) 12px; background: var(--color-inset); }
+.block-set-series .set-rows + .previous-sets { margin-block: 10px 0; }
 .exercise-note {
-    display: block; padding: 14px var(--editor-inset) 12px;
-    font-size: .8125rem; font-weight: 600; color: #454e58;
+    display: block; width: 100%; min-height: 44px; margin-top: 9px; padding: 10px 12px;
+    border: 1px dashed #7f8d9f; border-radius: 9px; background: transparent; color: #17181d;
+    font-size: 1rem; line-height: 1.375; resize: vertical; field-sizing: content;
 }
-.exercise-note textarea {
-    display: block; width: 100%; min-height: 44px; margin-top: 4px; padding-block: 4px; padding-inline: 0;
-    resize: vertical; background: transparent; border: 0; color: #17181d; font-weight: 400; font-size: 1rem; line-height: 1.45;
+.exercise-note::placeholder { font-size: .9375rem; font-weight: 550; color: #46576b; opacity: 1; }
+.exercise-note:focus, .exercise-note:not(:placeholder-shown) {
+    min-height: 5.5rem; max-height: 14rem; background: white; border-color: #687b90;
 }
-.exercise-note textarea::placeholder { color: #616974; }
+.exercise-note:focus { border-style: solid; border-color: #075eac; }
+.exercise-list .exercise-note:focus-visible { outline-offset: -2px; }
 .image-sheet button {
     display: grid; place-items: center; flex: none; width: 44px; height: 44px; cursor: pointer;
 }

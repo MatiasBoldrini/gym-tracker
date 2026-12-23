@@ -23,7 +23,6 @@ export function BlockSetEditor({ exercise, sets, note, previous, invalidIndex, s
                     ].filter(Boolean).join(" · ")).join(" / ")}
                 </p>}
                 {loadHint && !/^[-—]$/.test(loadHint) && loadValue(loadHint) === null && <p className="previous-sets">Carga indicada · {loadHint}</p>}
-                {showEffort && exercise.effort && <p className="previous-sets">Esfuerzo indicado · {exercise.effort}</p>}
                 <SetRows values={values} onChange={(index, field, value) => onEdit({ index, field, value })}
                     completion={{ checked: values.map((_, i) => !!sets?.[i] && isLoggedSet(sets[i], exercise)), toggle: onToggleSet }}
                     invalidIndex={invalidIndex} exercise={exercise}
@@ -32,9 +31,9 @@ export function BlockSetEditor({ exercise, sets, note, previous, invalidIndex, s
                     [s.reps + (isTimed(exercise) ? "" : " reps"), formatLoad(s.kg), showEffort && s.effort].filter(Boolean).join(" · ")
                 ).join(" / ")}</p>}
             </div>
-            <label htmlFor={noteId} className="exercise-note">Nota del ejercicio
-                <textarea id={noteId} rows={2} placeholder="Escribí una nota…" value={note} onChange={event => onEdit({ note: event.target.value })} />
-            </label>
+            <label htmlFor={noteId} className="sr-only">Nota del ejercicio</label>
+            <textarea id={noteId} className="exercise-note" rows={1} placeholder="+ Agregar comentario"
+                value={note} onChange={event => onEdit({ note: event.target.value })} />
         </fieldset>
     </form>;
 }

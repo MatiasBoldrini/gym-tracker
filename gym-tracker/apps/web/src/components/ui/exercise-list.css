@@ -82,8 +82,7 @@
 .set-toggle input:checked + .completion-mark { background: #17784a; border-color: #17784a; color: white; }
 .exercise-list .entry[data-complete=true]:not([data-open=true]) { background: #f5f9f6; }
 .exercise-list .entry[data-complete=true] .exercise-name { color: #3a5345; }
-.check-col input:focus-visible + .completion-mark,
-.set-toggle input:focus-visible + .completion-mark { outline: 2px solid #005ebb; outline-offset: 3px; }
+.check-col input:focus-visible + .completion-mark { outline: 2px solid #005ebb; outline-offset: 3px; }
 .check-col label:active .completion-mark { background: #dbe6ee; }
 .exercise-list .edit-exercise {
     display: flex;
@@ -125,25 +124,34 @@
     padding-inline: .5rem;
     text-align: start;
 }
-.set-checklist th, .set-checklist td { padding: 0; text-align: start; }
-.set-checklist th:first-child { width: 44px; }
-.set-checklist thead th { padding: 0 .5rem .35rem; border-bottom: 1px solid var(--rule); }
-.set-checklist tbody tr { border-bottom: 1px solid var(--rule); }
+.set-checklist { container-type: inline-size; }
+.set-checklist th, .set-checklist td { padding: 3px; text-align: center; }
+.set-checklist thead th { padding-block: 0 3px; font-size: .8125rem; }
+.set-checklist .set-number { width: 2.75rem; padding-inline: 0 4px; }
+.set-checklist tbody .set-number { font-size: .9375rem; font-weight: 650; color: #495668; }
+.set-checklist .set-done { width: 47px; padding-inline: 3px 0; }
 .set-checklist td > input {
-    padding-inline: .5rem;
-    text-align: start;
-    border: 1px solid transparent;
-    border-radius: 5px;
-    background: transparent;
+    padding-inline: 3px;
+    text-align: center;
+    border-color: #d3dae3;
+    font-weight: 550;
 }
-.set-checklist td > input:focus { background: white; border-color: #b7c0cf; outline-offset: -2px; }
-.set-checklist td > input[aria-invalid="true"] { border-color: #a30000; }
+.set-checklist [data-complete=true] .set-number { color: #14643e; }
+.set-checklist [data-complete=true] td > input { color: #174930; background: #dcefe5; border-color: #badbc9; }
+.set-checklist td > input::placeholder { color: #697686; }
+.set-checklist tbody td > input:focus { background: white; border-color: #075eac; outline-offset: -2px; }
+.set-checklist tbody td > input[aria-invalid="true"] { background: #fff5f4; border-color: #a30000; }
 .set-toggle {
     display: grid; position: relative; place-items: center;
     min-height: 44px; min-width: 44px; cursor: pointer;
 }
-.set-toggle input:not(:checked) + .completion-mark svg { visibility: hidden; }
-.set-toggle .completion-mark { background: white; }
+.set-toggle .completion-mark { width: 44px; height: 44px; border-radius: 9px; color: #657284; background: transparent; }
+.set-toggle input:focus-visible + .completion-mark { outline: 2px solid #005ebb; outline-offset: 1px; }
+@container (max-width: 18rem) {
+    .set-checklist .set-number { width: 2.25rem; padding-inline: 0; }
+    .set-checklist td:not(.set-done) { padding-inline: 2px; }
+    .set-checklist td > input { padding-inline: 1px; }
+}
 .editor-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
 .editor-actions button { cursor: pointer; min-height: 44px; border-radius: 12px; padding: 8px 14px; font-size: .9rem; font-weight: 620; }
 .editor-actions .save-sets { background: #0068d8; color: white; }
@@ -163,7 +171,7 @@
     .editor-content { padding-inline: 8px; }
 }
 @media (hover: hover) {
-    .set-checklist td > input:hover { background: white; border-color: #b7c0cf; }
+    .set-checklist td > input:hover, .set-toggle:hover .completion-mark { border-color: #64778c; }
     .exercise-list .entry:hover { background: #f0f5fb; }
     .check-col label:hover .completion-mark { border-color: #005ebb; }
     .editor-actions button:hover { filter: brightness(.94); }

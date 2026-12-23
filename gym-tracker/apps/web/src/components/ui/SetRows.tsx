@@ -28,7 +28,9 @@ export function SetRows({ values, onChange, exercise, showEffort = false, invali
         kg: "Usá un número para la carga, por ejemplo 72,5.",
         effort: "Ingresá un esfuerzo de 0 a 10, por ejemplo @8 o RIR 2.",
     };
-    const fields: Field[] = showEffort ? ["reps", "kg", "effort"] : ["reps", "kg"];
+    const fields: Field[] = completion ? ["kg", "reps"] : ["reps", "kg"];
+    if (showEffort) fields.push("effort");
+    const headings = { kg: "Kg", reps: repsLabel, effort: "RPE" };
     function showError(field: Field, index: number) {
         const value = values[index][field];
         const state = setInputState(field, value, exercise);
@@ -83,18 +85,23 @@ export function SetRows({ values, onChange, exercise, showEffort = false, invali
 
     return <div className={completion ? "set-rows set-checklist" : "set-rows"}>
         <table><caption className="sr-only">Registro de series</caption>
-            <thead><tr>{completion && <th scope="col"><span className="sr-only">Serie completada</span></th>}<th scope="col">{repsLabel}</th>
-                <th scope="col">Kg</th>{showEffort && <th scope="col">RPE/RIR</th>}</tr></thead>
-            <tbody>{values.map((_, index) => <tr key={index}>
-                {completion && <th scope="row"><label className="set-toggle" title={completion.checked[index] ? "Desmarcar serie" : "Completar serie"}>
+            <thead><tr>
+                {completion && <th scope="col" className="set-number">Serie</th>}
+                {fields.map(field => <th key={field} scope="col">{headings[field]}</th>)}
+                {completion && <th scope="col" className="set-done"><span className="sr-only">Serie completada</span></th>}
+            </tr></thead>
+            <tbody>{values.map((_, index) => <tr key={index} data-complete={completion?.checked[index]}>
+                {completion && <th scope="row" className="set-number">{index + 1}</th>}
+                {fields.map(field => <td key={field}>
+                    <input className={!completion && field === "reps" ? "set-reps-input" : undefined}
+                        placeholder={completion && field !== "reps" ? "—" : undefined} {...inputProps(field, index)} />
+                </td>)}
+                {completion && <td className="set-done"><label className="set-toggle" title={completion.checked[index] ? "Desmarcar serie" : "Completar serie"}>
                     <input type="checkbox" checked={completion.checked[index]}
                         onChange={event => completion.toggle(index, event.target.checked)} />
-                    <span className="completion-mark" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
+                    <span className="completion-mark" aria-hidden="true"><Check size={19} strokeWidth={2.5} /></span>
                     <span className="sr-only">Serie {index + 1} hecha</span>
-                </label></th>}
-                <td><input className="set-reps-input" {...inputProps("reps", index)} /></td>
-                <td><input placeholder={completion ? "—" : undefined} {...inputProps("kg", index)} /></td>
-                {showEffort && <td><input {...inputProps("effort", index)} /></td>}
+                </label></td>}
             </tr>)}</tbody>
         </table>
         {notice && <p role="status" className="form-error">{notice}</p>}
